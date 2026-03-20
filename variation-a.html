@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undercurrent Solutions — AI Strategy &amp; Systems</title>
+  <meta name="description" content="AI strategy and systems for organizations that move fast. Custom models, retrieval systems, and deployment pipelines built for production.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       CSS Custom Properties
+       ============================================ */
+    :root {
+      --font-display: 'Bebas Neue', 'Anton', 'Arial Narrow', sans-serif;
+      --font-body: 'DM Sans', 'Outfit', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Space Mono', monospace;
+
+      --bg-primary: #FAFAF8;
+      --bg-secondary: #F2F1EE;
+      --text-primary: #1A1A1A;
+      --text-secondary: #555555;
+      --text-tertiary: #999999;
+      --accent-primary: #D42B2B;
+      --accent-secondary: #2B4B8C;
+      --border: #E0DFDC;
+      --border-dark: #1A1A1A;
+
+      --space-xs: 8px;
+      --space-sm: 16px;
+      --space-md: 32px;
+      --space-lg: 64px;
+      --space-xl: 128px;
+      --space-2xl: 192px;
+      --space-3xl: 256px;
+    }
+
+    /* ============================================
+       Reset & Base
+       ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    blockquote {
+      quotes: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ============================================
+       Reveal Animation
+       ============================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero__headline.reveal {
+      opacity: 0;
+      transform: rotate(-90deg) translateX(-100%) translateY(-20px);
+    }
+
+    .hero__headline.reveal.visible {
+      opacity: 1;
+      transform: rotate(-90deg) translateX(-100%) translateY(0);
+    }
+
+    /* ============================================
+       Navigation
+       ============================================ */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--border-dark);
+      background-color: var(--bg-primary);
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s ease-out;
+    }
+
+    .nav.visible {
+      opacity: 1;
+    }
+
+    .nav__wordmark {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .nav__links {
+      display: flex;
+      gap: var(--space-md);
+      list-style: none;
+    }
+
+    .nav__link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav__link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--accent-primary);
+      transition: width 0.3s ease-out;
+    }
+
+    .nav__link:hover {
+      color: var(--accent-primary);
+    }
+
+    .nav__link:hover::after {
+      width: 100%;
+    }
+
+    .nav__toggle {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ============================================
+       Hero — The Poster (70/30 vertical split)
+       ============================================ */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      overflow: hidden;
+      padding-top: 57px;
+    }
+
+    .hero__bleed {
+      position: absolute;
+      bottom: -6vw;
+      right: -4vw;
+      font-family: var(--font-display);
+      font-size: 32vw;
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      opacity: 0.035;
+      line-height: 0.85;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .hero__left {
+      width: 70%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .hero__headline {
+      position: absolute;
+      left: var(--space-md);
+      bottom: var(--space-lg);
+      transform-origin: bottom left;
+      transform: rotate(-90deg) translateX(-100%);
+      font-family: var(--font-display);
+      font-size: clamp(100px, 12vw, 160px);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    .hero__right {
+      width: 30%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 var(--space-md) var(--space-lg) 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero__subline {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 320px;
+      margin-bottom: var(--space-md);
+    }
+
+    .hero__cta {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--accent-primary);
+      display: inline-block;
+      padding-bottom: 4px;
+      margin-bottom: var(--space-xl);
+      align-self: flex-start;
+      transition: color 0.2s ease-out;
+    }
+
+    .hero__cta:hover {
+      color: var(--text-secondary);
+    }
+
+    .hero__meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .hero__meta-item {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    /* ============================================
+       Section Shared Styles
+       ============================================ */
+    .section {
+      padding: var(--space-xl) var(--space-md);
+      position: relative;
+    }
+
+    .section__number {
+      font-family: var(--font-display);
+      font-size: clamp(60px, 8vw, 100px);
+      font-weight: 400;
+      color: var(--text-tertiary);
+      opacity: 0.3;
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .section__title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      margin-bottom: var(--space-lg);
+    }
+
+    /* ============================================
+       Services — Two-Column Offset Grid
+       ============================================ */
+    .services {
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .services__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg) var(--space-lg);
+      max-width: 1200px;
+    }
+
+    .services__item {
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--border);
+    }
+
+    .services__item:nth-child(1) {
+      grid-column: 1;
+      margin-top: 0;
+    }
+
+    .services__item:nth-child(2) {
+      grid-column: 2;
+      margin-top: 80px;
+    }
+
+    .services__item:nth-child(3) {
+      grid-column: 1;
+      margin-top: -40px;
+    }
+
+    .services__item-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      margin-bottom: var(--space-sm);
+    }
+
+    .services__item-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 440px;
+    }
+
+    /* ============================================
+       Selected Work
+       ============================================ */
+    .work {
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .work__project {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+      max-width: 1200px;
+    }
+
+    .work__image-wrap {
+      position: relative;
+    }
+
+    .work__image {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .work__details {
+      padding-top: var(--space-lg);
+      margin-left: -60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .work__project-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      margin-bottom: var(--space-sm);
+    }
+
+    .work__project-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 400px;
+      margin-bottom: var(--space-md);
+    }
+
+    .work__project-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--accent-primary);
+      padding-bottom: 3px;
+      display: inline-block;
+      transition: color 0.2s ease-out;
+    }
+
+    .work__project-link:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ============================================
+       Philosophy
+       ============================================ */
+    .philosophy {
+      padding: var(--space-3xl) var(--space-md);
+      border-top: 1px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 80vh;
+    }
+
+    .philosophy__statement {
+      font-family: var(--font-body);
+      font-size: clamp(20px, 2.4vw, 32px);
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.55;
+      max-width: 720px;
+      text-align: center;
+    }
+
+    /* ============================================
+       Footer — Film Credit Block
+       ============================================ */
+    .footer {
+      border-top: 1px solid var(--border-dark);
+      padding: var(--space-lg) var(--space-md);
+    }
+
+    .footer__inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      max-width: 1200px;
+    }
+
+    .footer__col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .footer__col--right {
+      text-align: right;
+    }
+
+    .footer__heading {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .footer__text {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .footer__link {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      transition: color 0.2s ease-out;
+    }
+
+    .footer__link:hover {
+      color: var(--text-primary);
+    }
+
+    /* ============================================
+       Responsive — Tablet (<=1024px)
+       ============================================ */
+    @media (max-width: 1024px) {
+      .hero__headline {
+        font-size: clamp(80px, 10vw, 120px);
+      }
+
+      .hero__left {
+        width: 60%;
+      }
+
+      .hero__right {
+        width: 40%;
+      }
+
+      .hero__bleed {
+        font-size: 38vw;
+        right: -8vw;
+      }
+
+      .services__grid {
+        gap: var(--space-md) var(--space-md);
+      }
+
+      .services__item:nth-child(2) {
+        margin-top: 40px;
+      }
+
+      .services__item:nth-child(3) {
+        margin-top: -20px;
+      }
+
+      .work__details {
+        margin-left: -30px;
+      }
+
+      .section__number {
+        font-size: clamp(48px, 7vw, 80px);
+      }
+
+      .section__title {
+        font-size: clamp(32px, 3.5vw, 48px);
+      }
+    }
+
+    /* ============================================
+       Responsive — Mobile (<=640px)
+       ============================================ */
+    @media (max-width: 640px) {
+      .nav__links {
+        position: fixed;
+        top: 57px;
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        background-color: var(--bg-primary);
+        padding: var(--space-md);
+        gap: var(--space-md);
+        border-bottom: 1px solid var(--border-dark);
+        transform: translateY(-100%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.6s ease-out, opacity 0.6s ease-out;
+      }
+
+      .nav__links.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .nav__toggle {
+        display: block;
+      }
+
+      .hero {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        padding-top: 57px;
+      }
+
+      .hero__left {
+        width: 100%;
+        min-height: 50vh;
+        position: relative;
+      }
+
+      .hero__headline {
+        font-size: clamp(64px, 16vw, 100px);
+        left: var(--space-sm);
+        bottom: var(--space-md);
+      }
+
+      .hero__right {
+        width: 100%;
+        padding: var(--space-md) var(--space-sm) var(--space-lg) var(--space-sm);
+        justify-content: flex-start;
+      }
+
+      .hero__cta {
+        margin-bottom: var(--space-lg);
+      }
+
+      .hero__bleed {
+        font-size: 55vw;
+        right: -12vw;
+        bottom: -4vw;
+      }
+
+      .section {
+        padding: var(--space-lg) var(--space-sm);
+      }
+
+      .services__grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+
+      .services__item:nth-child(2) {
+        margin-top: 0;
+      }
+
+      .services__item:nth-child(3) {
+        margin-top: 0;
+      }
+
+      .work__project {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+
+      .work__details {
+        margin-left: 0;
+        padding-top: 0;
+        margin-top: -40px;
+        padding-left: var(--space-sm);
+        background-color: var(--bg-primary);
+        position: relative;
+        z-index: 1;
+      }
+
+      .philosophy {
+        padding: var(--space-xl) var(--space-sm);
+        min-height: 60vh;
+      }
+
+      .philosophy__statement {
+        font-size: clamp(18px, 5vw, 24px);
+      }
+
+      .footer__inner {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+
+      .footer__col--right {
+        text-align: left;
+      }
+
+      .footer {
+        padding: var(--space-lg) var(--space-sm);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       Navigation
+       ========================================== -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <a href="/" class="nav__wordmark">UNDERCURRENT</a>
+    <button class="nav__toggle" aria-expanded="false" aria-controls="nav-links">MENU</button>
+    <ul class="nav__links" id="nav-links">
+      <li><a href="#work" class="nav__link">WORK</a></li>
+      <li><a href="#about" class="nav__link">ABOUT</a></li>
+      <li><a href="#contact" class="nav__link">CONTACT</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- ==========================================
+         Hero — The Poster (70/30 vertical split)
+         ========================================== -->
+    <section class="hero" aria-label="Introduction">
+      <div class="hero__bleed" aria-hidden="true">SIGNAL</div>
+
+      <div class="hero__left">
+        <h1 class="hero__headline reveal" style="transition-delay: 200ms;">Intelligence beneath the surface.</h1>
+      </div>
+
+      <div class="hero__right">
+        <p class="hero__subline reveal" style="transition-delay: 400ms;">AI strategy and systems for organizations that move fast.</p>
+        <a href="#work" class="hero__cta reveal" style="transition-delay: 600ms;">See our work &rarr;</a>
+        <div class="hero__meta reveal" style="transition-delay: 700ms;">
+          <span class="hero__meta-item">EST. 2024</span>
+          <span class="hero__meta-item">BOSTON</span>
+          <span class="hero__meta-item">V.01</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         Services — Section 01
+         ========================================== -->
+    <section class="section services" id="services" aria-label="Services">
+      <div class="section__number reveal">01</div>
+      <h2 class="section__title reveal" style="transition-delay: 100ms;">WHAT WE BUILD</h2>
+      <div class="services__grid">
+        <article class="services__item reveal" style="transition-delay: 200ms;">
+          <h3 class="services__item-title">AI Strategy</h3>
+          <p class="services__item-desc">From opportunity mapping to deployment roadmaps. We find where AI creates real advantage.</p>
+        </article>
+        <article class="services__item reveal" style="transition-delay: 350ms;">
+          <h3 class="services__item-title">System Architecture</h3>
+          <p class="services__item-desc">Custom models, retrieval systems, and pipelines built for production. Not proofs of concept.</p>
+        </article>
+        <article class="services__item reveal" style="transition-delay: 500ms;">
+          <h3 class="services__item-title">Deployment &amp; Operations</h3>
+          <p class="services__item-desc">We ship and we stay. Monitoring, iteration, and scaling as your needs change.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         Selected Work — Section 02
+         ========================================== -->
+    <section class="section work" id="work" aria-label="Selected work">
+      <div class="section__number reveal">02</div>
+      <h2 class="section__title reveal" style="transition-delay: 100ms;">SELECTED WORK</h2>
+      <div class="work__project">
+        <div class="work__image-wrap reveal" style="transition-delay: 200ms;">
+          <div class="work__image" role="img" aria-label="Meridian Health project placeholder"></div>
+        </div>
+        <div class="work__details reveal" style="transition-delay: 350ms;">
+          <h3 class="work__project-title">Meridian Health &mdash; Clinical Document Intelligence</h3>
+          <p class="work__project-desc">Reduced manual chart review by 80% with a domain-tuned extraction pipeline.</p>
+          <a href="#" class="work__project-link">VIEW CASE STUDY &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         Philosophy — Section 03
+         ========================================== -->
+    <section class="section philosophy" id="about" aria-label="Philosophy">
+      <blockquote class="philosophy__statement reveal">
+        We don't sell AI. We build systems that make organizations permanently faster. The technology is the method, not the product.
+      </blockquote>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       Footer — Film Credit Block
+       ========================================== -->
+  <footer class="footer" id="contact">
+    <div class="footer__inner reveal">
+      <div class="footer__col">
+        <span class="footer__heading">UNDERCURRENT SOLUTIONS</span>
+        <span class="footer__text">AI Strategy &amp; Systems</span>
+        <span class="footer__text">Boston, MA</span>
+        <span class="footer__text">&copy; 2026</span>
+      </div>
+      <div class="footer__col footer__col--right">
+        <a href="mailto:hello@undercurrent.solutions" class="footer__link">hello@undercurrent.solutions</a>
+        <a href="#" class="footer__link">LinkedIn &nearr;</a>
+        <a href="#" class="footer__link">X &nearr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       JavaScript — Animations & Interactions
+       ========================================== -->
+  <script>
+    (function() {
+      /* Nav load animation */
+      var nav = document.querySelector('.nav');
+      window.addEventListener('load', function() {
+        requestAnimationFrame(function() {
+          nav.classList.add('visible');
+        });
+      });
+
+      /* Scroll-triggered reveals via IntersectionObserver */
+      var revealElements = document.querySelectorAll('.reveal');
+      var observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+      };
+
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      revealElements.forEach(function(el) {
+        observer.observe(el);
+      });
+
+      /* Mobile nav toggle */
+      var toggle = document.querySelector('.nav__toggle');
+      var links = document.querySelector('.nav__links');
+      var isOpen = false;
+
+      toggle.addEventListener('click', function() {
+        isOpen = !isOpen;
+        if (isOpen) {
+          links.classList.add('open');
+          toggle.textContent = 'CLOSE';
+          toggle.setAttribute('aria-expanded', 'true');
+        } else {
+          links.classList.remove('open');
+          toggle.textContent = 'MENU';
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      /* Close mobile nav on link click */
+      var navLinks = document.querySelectorAll('.nav__link');
+      navLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+          if (isOpen) {
+            isOpen = false;
+            links.classList.remove('open');
+            toggle.textContent = 'MENU';
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
