@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undercurrent Solutions — AI Strategy &amp; Systems</title>
+  <meta name="description" content="AI strategy and systems for organizations that move fast. From opportunity mapping to production deployment.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       CUSTOM PROPERTIES
+       ============================================ */
+    :root {
+      --font-display: 'Bebas Neue', 'Anton', 'Arial Narrow', sans-serif;
+      --font-body: 'DM Sans', 'Outfit', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Space Mono', monospace;
+
+      --bg-primary: #FAFAF8;
+      --bg-secondary: #F2F1EE;
+      --text-primary: #1A1A1A;
+      --text-secondary: #555555;
+      --text-tertiary: #999999;
+      --accent-primary: #D42B2B;
+      --accent-secondary: #2B4B8C;
+      --border: #E0DFDC;
+      --border-dark: #1A1A1A;
+
+      --space-xs: 8px;
+      --space-sm: 16px;
+      --space-md: 32px;
+      --space-lg: 64px;
+      --space-xl: 128px;
+      --space-2xl: 192px;
+      --space-3xl: 256px;
+    }
+
+    /* ============================================
+       RESET & BASE
+       ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ============================================
+       REVEAL ANIMATION SYSTEM
+       ============================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+      transition-delay: var(--stagger, 0s);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================
+       NAVIGATION
+       ============================================ */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      transition: opacity 0.3s ease-out;
+    }
+
+    .site-nav.visible {
+      opacity: 1;
+    }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: var(--space-md);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--accent-primary);
+      transition: width 0.3s ease-out;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-toggle {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ============================================
+       HERO
+       ============================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-xl) var(--space-md) var(--space-lg);
+      overflow: hidden;
+    }
+
+    .hero-bleed {
+      position: absolute;
+      top: 50%;
+      left: -2%;
+      transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-size: 28vw;
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      opacity: 0.035;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(72px, 12vw, 160px);
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-md);
+    }
+
+    .hero-subline {
+      font-family: var(--font-body);
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin-bottom: var(--space-md);
+    }
+
+    .hero-cta {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      border-bottom: 2px solid var(--accent-primary);
+      padding-bottom: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s ease-out;
+    }
+
+    .hero-cta::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--accent-primary);
+      transform: translateY(100%);
+      transition: transform 0.3s ease-out;
+      z-index: -1;
+    }
+
+    .hero-cta:hover {
+      color: var(--bg-primary);
+    }
+
+    .hero-cta:hover::before {
+      transform: translateY(0);
+    }
+
+    .hero-metadata {
+      position: absolute;
+      top: var(--space-xl);
+      right: var(--space-md);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-xs);
+    }
+
+    .hero-metadata span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    /* ============================================
+       SECTION SHARED
+       ============================================ */
+    .section {
+      padding: var(--space-xl) var(--space-md);
+    }
+
+    .section-number {
+      font-family: var(--font-display);
+      font-size: 80px;
+      line-height: 1;
+      color: var(--text-tertiary);
+      opacity: 0.3;
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 56px);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* ============================================
+       SERVICES (01)
+       ============================================ */
+    .services {
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .service-list {
+      max-width: 960px;
+    }
+
+    .service-item {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-top: 1px solid var(--border);
+      align-items: baseline;
+    }
+
+    .service-item:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .service-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .service-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 520px;
+    }
+
+    /* ============================================
+       SELECTED WORK (02)
+       ============================================ */
+    .work {
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .project-feature {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      align-items: center;
+      max-width: 1100px;
+    }
+
+    .project-image-wrap {
+      position: relative;
+    }
+
+    .project-image {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .project-text {
+      position: relative;
+      left: -60px;
+      padding: var(--space-lg) 0;
+    }
+
+    .project-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.5vw, 44px);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .project-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 400px;
+      margin-bottom: var(--space-md);
+    }
+
+    .project-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .project-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: var(--accent-primary);
+      transition: width 0.3s ease-out;
+    }
+
+    .project-link:hover::after {
+      width: 100%;
+    }
+
+    /* ============================================
+       PHILOSOPHY (03)
+       ============================================ */
+    .philosophy {
+      padding: var(--space-3xl) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .philosophy-quote {
+      font-family: var(--font-body);
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.6;
+      color: var(--text-primary);
+      max-width: 720px;
+      text-align: center;
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    .site-footer {
+      border-top: 1px solid var(--border-dark);
+      padding: var(--space-lg) var(--space-md);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      max-width: 960px;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .footer-col:last-child {
+      align-items: flex-end;
+    }
+
+    .footer-heading {
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .footer-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      line-height: 1.8;
+    }
+
+    .footer-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      transition: color 0.2s ease-out;
+    }
+
+    .footer-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* ============================================
+       RESPONSIVE — TABLET (<=1024px)
+       ============================================ */
+    @media (max-width: 1024px) {
+      .hero-headline {
+        font-size: clamp(60px, 10vw, 110px);
+      }
+
+      .section-number {
+        font-size: 60px;
+      }
+
+      .section-title {
+        font-size: clamp(32px, 4.5vw, 44px);
+      }
+
+      .service-item {
+        grid-template-columns: 220px 1fr;
+      }
+
+      .project-feature {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .project-text {
+        left: -40px;
+      }
+
+      .hero-metadata {
+        top: var(--space-lg);
+      }
+    }
+
+    /* ============================================
+       RESPONSIVE — MOBILE (<=640px)
+       ============================================ */
+    @media (max-width: 640px) {
+      :root {
+        --space-xl: 80px;
+        --space-2xl: 120px;
+        --space-3xl: 160px;
+      }
+
+      .site-nav {
+        padding: var(--space-sm);
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border);
+        padding: var(--space-md) var(--space-sm);
+        gap: var(--space-sm);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-toggle {
+        display: block;
+      }
+
+      .hero {
+        padding: var(--space-xl) var(--space-sm) var(--space-lg);
+      }
+
+      .hero-headline {
+        font-size: clamp(48px, 14vw, 72px);
+      }
+
+      .hero-subline {
+        font-size: 16px;
+      }
+
+      .hero-metadata {
+        position: relative;
+        top: auto;
+        right: auto;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: var(--space-sm);
+        margin-top: var(--space-lg);
+      }
+
+      .hero-bleed {
+        font-size: 50vw;
+        top: 30%;
+      }
+
+      .section {
+        padding: var(--space-xl) var(--space-sm);
+      }
+
+      .section-number {
+        font-size: 48px;
+      }
+
+      .service-item {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+
+      .project-feature {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+
+      .project-text {
+        left: 0;
+      }
+
+      .project-title {
+        font-size: 32px;
+      }
+
+      .philosophy {
+        padding: var(--space-2xl) var(--space-sm);
+      }
+
+      .philosophy-quote {
+        font-size: 18px;
+      }
+
+      .site-footer {
+        padding: var(--space-lg) var(--space-sm);
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+
+      .footer-col:last-child {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       NAVIGATION
+       ============================================ -->
+  <header class="site-nav" id="site-nav">
+    <a href="#" class="wordmark">UNDERCURRENT</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">MENU</button>
+    <nav>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#work">WORK</a></li>
+        <li><a href="#about">ABOUT</a></li>
+        <li><a href="#contact">CONTACT</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============================================
+         HERO
+         ============================================ -->
+    <section class="hero" id="hero">
+      <div class="hero-bleed" aria-hidden="true">CURRENT</div>
+      <div class="hero-content">
+        <h1 class="hero-headline reveal" style="--stagger: 0.2s">Intelligence beneath the surface.</h1>
+        <p class="hero-subline reveal" style="--stagger: 0.4s">AI strategy and systems for organizations that move fast.</p>
+        <a href="#work" class="hero-cta reveal" style="--stagger: 0.7s">See our work →</a>
+      </div>
+      <div class="hero-metadata">
+        <span class="reveal" style="--stagger: 0.6s">EST. 2024</span>
+        <span class="reveal" style="--stagger: 0.65s">Boston</span>
+        <span class="reveal" style="--stagger: 0.7s">V.01</span>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SERVICES — 01
+         ============================================ -->
+    <section class="section services" id="services">
+      <div class="section-number reveal">01</div>
+      <h2 class="section-title reveal">WHAT WE BUILD</h2>
+      <div class="service-list">
+        <div class="service-item reveal">
+          <h3 class="service-name">AI Strategy</h3>
+          <p class="service-desc">From opportunity mapping to deployment roadmaps. We find where AI creates real leverage.</p>
+        </div>
+        <div class="service-item reveal">
+          <h3 class="service-name">System Architecture</h3>
+          <p class="service-desc">Custom models, retrieval systems, and pipelines built for production. Not proofs of concept.</p>
+        </div>
+        <div class="service-item reveal">
+          <h3 class="service-name">Deployment &amp; Operations</h3>
+          <p class="service-desc">We ship and we stay. Monitoring, iteration, and scaling as your needs change.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SELECTED WORK — 02
+         ============================================ -->
+    <section class="section work" id="work">
+      <div class="section-number reveal">02</div>
+      <h2 class="section-title reveal">SELECTED WORK</h2>
+      <div class="project-feature reveal">
+        <div class="project-image-wrap">
+          <div class="project-image" role="img" aria-label="Meridian Health project placeholder"></div>
+        </div>
+        <div class="project-text">
+          <p class="project-label">Featured Project</p>
+          <h3 class="project-title">Meridian Health — Clinical Document Intelligence</h3>
+          <p class="project-desc">Reduced manual chart review by 80% with a domain-tuned extraction pipeline.</p>
+          <a href="#" class="project-link">VIEW CASE STUDY →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHILOSOPHY — 03
+         ============================================ -->
+    <section class="philosophy" id="about">
+      <blockquote class="philosophy-quote reveal">
+        We don't sell AI. We build systems that make organizations permanently faster. The technology is the method, not the product.
+      </blockquote>
+    </section>
+  </main>
+
+  <!-- ============================================
+       FOOTER
+       ============================================ -->
+  <footer class="site-footer" id="contact">
+    <div class="footer-grid reveal">
+      <div class="footer-col">
+        <span class="footer-heading">UNDERCURRENT SOLUTIONS</span>
+        <span class="footer-text">AI Strategy &amp; Systems</span>
+        <span class="footer-text">Boston, MA</span>
+        <span class="footer-text">&copy; 2026</span>
+      </div>
+      <div class="footer-col">
+        <a href="mailto:hello@undercurrent.ai" class="footer-link">hello@undercurrent.solutions</a>
+        <a href="#" class="footer-link">LinkedIn ↗</a>
+        <a href="#" class="footer-link">X ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================
+       JAVASCRIPT
+       ============================================ -->
+  <script>
+    (function() {
+      /* Nav load animation */
+      var nav = document.getElementById('site-nav');
+      requestAnimationFrame(function() {
+        nav.classList.add('visible');
+      });
+
+      /* Mobile nav toggle */
+      var toggle = document.getElementById('nav-toggle');
+      var links = document.getElementById('nav-links');
+      toggle.addEventListener('click', function() {
+        var isOpen = links.classList.toggle('open');
+        toggle.textContent = isOpen ? 'CLOSE' : 'MENU';
+      });
+
+      /* Close mobile nav on link click */
+      var navAnchors = links.querySelectorAll('a');
+      for (var i = 0; i < navAnchors.length; i++) {
+        navAnchors[i].addEventListener('click', function() {
+          links.classList.remove('open');
+          toggle.textContent = 'MENU';
+        });
+      }
+
+      /* Scroll-triggered reveal with IntersectionObserver */
+      var reveals = document.querySelectorAll('.reveal');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      reveals.forEach(function(el) {
+        observer.observe(el);
+      });
+    })();
+  </script>
+
+</body>
+</html>
