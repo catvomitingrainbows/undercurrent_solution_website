@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undercurrent Solutions — AI Strategy &amp; Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #FAF8F5;
+      --bg-secondary: #F0EDE8;
+      --text-primary: #1A1A1A;
+      --text-secondary: #555555;
+      --text-tertiary: #999999;
+      --accent-primary: #C62828;
+      --border: #E0DCDA;
+      --border-dark: #1A1A1A;
+
+      --font-display: 'Bebas Neue', 'Anton', 'Arial Narrow', sans-serif;
+      --font-body: 'DM Sans', 'Outfit', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Space Mono', monospace;
+
+      --space-xs: 8px;
+      --space-sm: 16px;
+      --space-md: 32px;
+      --space-lg: 64px;
+      --space-xl: 120px;
+      --space-2xl: 200px;
+      --space-3xl: 280px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ========================================
+       NAV
+       ======================================== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg-primary);
+      opacity: 0;
+      animation: navFadeIn 300ms ease-out forwards;
+    }
+
+    .nav-wordmark {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: var(--space-md);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 300ms ease-out;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* ========================================
+       HERO
+       ======================================== */
+    .hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: var(--space-2xl) var(--space-md);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-headline-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-ghost {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-47%, -53%);
+      font-family: var(--font-display);
+      font-size: clamp(80px, 14vw, 240px);
+      line-height: 0.9;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      opacity: 0;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      animation: heroGhostIn 600ms ease-out 200ms forwards;
+    }
+
+    .hero-headline {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-display);
+      font-size: clamp(72px, 12vw, 200px);
+      line-height: 0.9;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      max-width: 900px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: heroFadeUp 600ms ease-out 200ms forwards;
+    }
+
+    .hero-subline {
+      margin-top: var(--space-lg);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 480px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: heroFadeUp 600ms ease-out 400ms forwards;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      margin-top: var(--space-md);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-decoration: none;
+      position: relative;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: heroFadeUp 600ms ease-out 600ms forwards;
+    }
+
+    .hero-cta::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 1px;
+      background-color: var(--text-primary);
+      transition: width 400ms ease-out;
+    }
+
+    .hero-cta:hover::after {
+      width: 100%;
+    }
+
+    .hero-meta {
+      position: absolute;
+      bottom: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: heroFadeUp 600ms ease-out 700ms forwards;
+    }
+
+    .hero-meta--left {
+      left: var(--space-md);
+    }
+
+    .hero-meta--right {
+      right: var(--space-md);
+    }
+
+    /* ========================================
+       SECTIONS (Zone 2)
+       ======================================== */
+    .section {
+      padding: var(--space-xl) var(--space-md);
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .section-number {
+      font-family: var(--font-display);
+      font-size: 90px;
+      line-height: 1;
+      color: var(--border);
+      margin-bottom: var(--space-xs);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 42px;
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-rule {
+      width: 100%;
+      height: 1px;
+      background-color: var(--border);
+      border: none;
+      margin: var(--space-sm) 0;
+    }
+
+    /* ========================================
+       SERVICES
+       ======================================== */
+    .services {
+      margin-top: var(--space-sm);
+    }
+
+    .service {
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .service:first-child {
+      border-top: none;
+    }
+
+    .service-name {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .service-description {
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* ========================================
+       SELECTED WORK
+       ======================================== */
+    .work-image {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 3 / 4;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border);
+      margin: var(--space-md) auto 0;
+    }
+
+    .work-details {
+      margin-top: var(--space-md);
+    }
+
+    .work-client {
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .work-project {
+      font-family: var(--font-body);
+      font-size: 17px;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .work-summary {
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin: 0 auto var(--space-sm);
+    }
+
+    .work-link {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: color 300ms ease-out;
+    }
+
+    .work-link:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ========================================
+       PHILOSOPHY
+       ======================================== */
+    .philosophy {
+      padding: var(--space-2xl) var(--space-md);
+      text-align: center;
+      display: flex;
+      justify-content: center;
+    }
+
+    .philosophy-text {
+      font-family: var(--font-body);
+      font-size: 21px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      max-width: 600px;
+    }
+
+    /* ========================================
+       FOOTER (Zone 3)
+       ======================================== */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: var(--space-xl) var(--space-md) var(--space-lg);
+      text-align: center;
+    }
+
+    .footer-name {
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .footer-rule {
+      width: 60px;
+      height: 1px;
+      background-color: var(--border);
+      border: none;
+      margin: 0 auto var(--space-sm);
+    }
+
+    .footer-tagline,
+    .footer-location {
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .footer-spacer {
+      height: var(--space-md);
+    }
+
+    .footer-email,
+    .footer-social,
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      line-height: 1.8;
+    }
+
+    .footer-email a,
+    .footer-social a {
+      color: var(--text-tertiary);
+      text-decoration: none;
+      transition: color 300ms ease-out;
+    }
+
+    .footer-email a:hover,
+    .footer-social a:hover {
+      color: var(--text-secondary);
+    }
+
+    .footer-copy {
+      font-size: 10px;
+    }
+
+    .footer-spacer--sm {
+      height: var(--space-sm);
+    }
+
+    /* ========================================
+       SCROLL REVEAL
+       ======================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 600ms ease-out, transform 600ms ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-child {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 600ms ease-out, transform 600ms ease-out;
+    }
+
+    .reveal-child.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========================================
+       KEYFRAMES
+       ======================================== */
+    @keyframes navFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes heroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heroGhostIn {
+      from {
+        opacity: 0;
+        transform: translate(-47%, -53%) translateY(20px);
+      }
+      to {
+        opacity: 0.1;
+        transform: translate(-47%, -53%) translateY(0);
+      }
+    }
+
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+    @media (max-width: 1024px) {
+      .hero-headline {
+        font-size: clamp(56px, 9vw, 140px);
+      }
+
+      .hero-ghost {
+        font-size: clamp(64px, 10vw, 168px);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav {
+        padding: var(--space-sm);
+      }
+
+      .nav-wordmark {
+        font-size: 18px;
+      }
+
+      .nav-links {
+        gap: var(--space-sm);
+      }
+
+      .nav-links a {
+        font-size: 10px;
+      }
+
+      .hero {
+        padding: var(--space-xl) var(--space-sm) var(--space-xl);
+      }
+
+      .hero-headline {
+        font-size: clamp(48px, 14vw, 64px);
+      }
+
+      .hero-ghost {
+        font-size: clamp(56px, 16vw, 76px);
+      }
+
+      .hero-subline {
+        font-size: 16px;
+        margin-top: var(--space-md);
+      }
+
+      .hero-meta {
+        font-size: 10px;
+      }
+
+      .hero-meta--left {
+        left: var(--space-sm);
+      }
+
+      .hero-meta--right {
+        right: var(--space-sm);
+      }
+
+      .section {
+        padding: var(--space-lg) var(--space-sm);
+      }
+
+      .section-number {
+        font-size: 64px;
+      }
+
+      .section-title {
+        font-size: 34px;
+      }
+
+      .service-name {
+        font-size: 22px;
+      }
+
+      .philosophy {
+        padding: var(--space-xl) var(--space-sm);
+      }
+
+      .philosophy-text {
+        font-size: 18px;
+      }
+
+      .footer {
+        padding: var(--space-lg) var(--space-sm) var(--space-md);
+      }
+
+      .footer-name {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="#" class="nav-wordmark">Undercurrent</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-headline-wrapper">
+      <span class="hero-ghost" aria-hidden="true">CURRENT</span>
+      <h1 class="hero-headline">Intelligence Beneath the Surface</h1>
+    </div>
+    <p class="hero-subline">AI strategy and systems for organizations that move fast.</p>
+    <a href="#work" class="hero-cta">See our work &rarr;</a>
+    <span class="hero-meta hero-meta--left">Est. 2024</span>
+    <span class="hero-meta hero-meta--right">San Francisco</span>
+  </section>
+
+  <!-- SECTION 01 — WHAT WE BUILD -->
+  <section class="section reveal" id="about">
+    <div class="reveal-child" data-delay="0">
+      <div class="section-number">01</div>
+    </div>
+    <div class="reveal-child" data-delay="100">
+      <h2 class="section-title">What We Build</h2>
+    </div>
+    <hr class="section-rule reveal-child" data-delay="200">
+    <div class="services">
+      <div class="service reveal-child" data-delay="300">
+        <h3 class="service-name">AI Strategy</h3>
+        <p class="service-description">From opportunity mapping to deployment roadmaps. We find where AI creates real value.</p>
+      </div>
+      <div class="service reveal-child" data-delay="400">
+        <h3 class="service-name">System Architecture</h3>
+        <p class="service-description">Custom models, retrieval systems, and pipelines built for production.</p>
+      </div>
+      <div class="service reveal-child" data-delay="500">
+        <h3 class="service-name">Deployment &amp; Operations</h3>
+        <p class="service-description">We ship and we stay. Monitoring, iteration, and scaling as needs change.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 02 — SELECTED WORK -->
+  <section class="section reveal" id="work">
+    <div class="reveal-child" data-delay="0">
+      <div class="section-number">02</div>
+    </div>
+    <div class="reveal-child" data-delay="100">
+      <h2 class="section-title">Selected Work</h2>
+    </div>
+    <hr class="section-rule reveal-child" data-delay="200">
+    <div class="work-image reveal-child" data-delay="300"></div>
+    <div class="work-details reveal-child" data-delay="400">
+      <h3 class="work-client">Meridian Health</h3>
+      <p class="work-project">Clinical Document Intelligence</p>
+      <p class="work-summary">Reduced manual chart review by 80% with a domain-tuned extraction pipeline.</p>
+      <a href="#" class="work-link">View Case Study &rarr;</a>
+    </div>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <div class="philosophy reveal">
+    <p class="philosophy-text reveal-child" data-delay="0">"We don't sell AI. We build systems that make organizations permanently faster. The technology is the method, not the product."</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer reveal" id="contact">
+    <div class="reveal-child" data-delay="0">
+      <div class="footer-name">Undercurrent Solutions</div>
+    </div>
+    <hr class="footer-rule reveal-child" data-delay="100">
+    <div class="reveal-child" data-delay="200">
+      <div class="footer-tagline">AI Strategy &amp; Systems</div>
+      <div class="footer-location">San Francisco, CA</div>
+    </div>
+    <div class="footer-spacer"></div>
+    <div class="reveal-child" data-delay="300">
+      <div class="footer-email"><a href="mailto:hello@undercurrent.ai">hello@undercurrent.ai</a></div>
+      <div class="footer-social"><a href="#">LinkedIn</a> &nearr; &middot; <a href="#">X</a> &nearr;</div>
+    </div>
+    <div class="footer-spacer--sm"></div>
+    <div class="reveal-child" data-delay="400">
+      <div class="footer-copy">&copy; 2026</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // IntersectionObserver for scroll reveals
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var el = entry.target;
+
+            // If this is a parent reveal container, reveal it and stagger children
+            if (el.classList.contains('reveal')) {
+              el.classList.add('visible');
+
+              var children = el.querySelectorAll('.reveal-child');
+              children.forEach(function (child, i) {
+                var delay = parseInt(child.getAttribute('data-delay'), 10) || (i * 150);
+                setTimeout(function () {
+                  child.classList.add('visible');
+                }, delay);
+              });
+            }
+
+            observer.unobserve(el);
+          }
+        });
+      }, {
+        threshold: 0.1
+      });
+
+      // Observe all reveal containers
+      document.querySelectorAll('.reveal').forEach(function (el) {
+        observer.observe(el);
+      });
+    })();
+  </script>
+
+</body>
+</html>
